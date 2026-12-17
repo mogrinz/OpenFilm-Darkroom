@@ -1,4 +1,4 @@
-# OpenFilm Darkroom
+# <img src="Darkroom.webp" width="54" alt=""> OpenFilm Darkroom
 
 ![OpenFilm Darkroom showing a lioness in the photo preview and a list of scans for review](docs/openfilm-darkroom.webp)
 
