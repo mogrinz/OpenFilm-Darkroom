@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.log
+.venv/
+.darkroom*/
+*.onnx
+basis.npy
+*.zip
+*.exe
+*.res
+dist/
+work/

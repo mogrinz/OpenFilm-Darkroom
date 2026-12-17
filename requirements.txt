@@ -1,0 +1,7 @@
+numpy==2.2.6
+Pillow>=11.3
+tifffile>=2025.6
+imagecodecs
+onnxruntime>=1.23
+rapidocr==3.10.1
+opencv-python-headless

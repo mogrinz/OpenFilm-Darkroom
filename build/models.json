@@ -1,0 +1,10 @@
+{
+  "auto.onnx": "ead5ee40a8006f46ad9b560b646676ce8cf7947d0646b8eaa917144b162e1a55",
+  "basis.npy": "5200da3c6746c113499793a2ba1eafc883c0126d58a09e4b8afaf6f5f5f5b129",
+  "ddcolor_paper_tiny.onnx": "324c626acebe624c3f10fcdf1ca85f3c1ba9e896f1457b2ad5072237e34b5c87",
+  "orientation-int8.onnx": "df53b42101d5b9eaf9acbfb88b82aed9ea491118c2f81b981571f971ceb0ee3c",
+  "quality.onnx": "5f95a39e36781eb63fd95026db7083aa18c9b4add1a5b97b82e1a1e5f9be65b0",
+  "realesr-general-x4v3.onnx": "c0b7f4faf9071453c78091d92b7ea8315c4fe37d7fa02c4b5886455261c31ff6",
+  "reconstruction.onnx": "84179a461db6c82a9ceb7b0b955eaf4ca7d393c5428fdaf64f3203406d7cf87e",
+  "scratch.onnx": "e8ce5aa8453b2752bc9cbc03c870579677fe3986d5b5f8cd2461816b587378d2"
+}
