@@ -1,5 +1,7 @@
 # OpenFilm Darkroom
 
+![OpenFilm Darkroom showing a lioness in the photo preview and a list of scans for review](docs/openfilm-darkroom.webp)
+
 Review a roll of film, straighten scans and restore individual photos on Windows. Darkroom works with positive JPEG and TIFF images from any scanner. It runs locally and leaves your originals in place.
 
 [Windows downloads](https://github.com/mogrinz/OpenFilm-Darkroom/releases) · [User guide](Readme.txt) · [Ogrinz Labs](https://www.youtube.com/@ogrinz_labs)
