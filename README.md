@@ -8,13 +8,11 @@ Review a roll of film, straighten scans and restore individual photos on Windows
 
 ## Run on Windows
 
-1. Download **OpenFilm-Darkroom-1.0-Windows-x64.zip** from Releases. Choose the Windows asset, not GitHub's automatic source archive.
+1. Download **OpenFilm-Darkroom-1.1-Windows-x64.zip** from Releases. Choose the Windows asset, not GitHub's automatic source archive.
 2. Extract the **entire folder** to a writable location. Keep the runtime, models and program together.
 3. Open **OpenFilmDarkroom.exe**. The portable build includes Python. It is unsigned. Some PCs need Microsoft's [Visual C++ x64 Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) for native image processing libraries.
 
 ## Review a roll
-
-> **Windows 1.0 ZIP users**  The folder and export changes below are in the source on main. To use them with the existing ZIP, close Darkroom and replace [OpenFilmDarkroom.py](https://raw.githubusercontent.com/mogrinz/OpenFilm-Darkroom/main/OpenFilmDarkroom.py) beside OpenFilmDarkroom.exe.
 
 Choosing a folder automatically loads files matching the current name pattern and JPG/TIFF filters. After changing the filters, click **Load matches**. Use `*` for all filenames or enter a pattern such as `Roll07_??` without an extension. Click a row and move with the arrow keys. Use **L** or **R** to turn the photo 90° and **F** to flip it horizontally.
 

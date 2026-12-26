@@ -1,7 +1,7 @@
 1 ICON "Darkroom.ico"
 1 VERSIONINFO
- FILEVERSION 1,0,0,0
- PRODUCTVERSION 1,0,0,0
+ FILEVERSION 1,1,0,0
+ PRODUCTVERSION 1,1,0,0
  FILEOS 0x40004
  FILETYPE 1
 BEGIN
@@ -11,12 +11,12 @@ BEGIN
   BEGIN
    VALUE "CompanyName", "Ogrinz Labs"
    VALUE "FileDescription", "OpenFilm Darkroom"
-   VALUE "FileVersion", "1.0.0.0"
+   VALUE "FileVersion", "1.1.0.0"
    VALUE "InternalName", "OpenFilmDarkroom"
    VALUE "LegalCopyright", "Copyright (c) 2026 Mike Ogrinz"
    VALUE "OriginalFilename", "OpenFilmDarkroom.exe"
    VALUE "ProductName", "OpenFilm Darkroom"
-   VALUE "ProductVersion", "1.0"
+   VALUE "ProductVersion", "1.1"
   END
  END
  BLOCK "VarFileInfo"

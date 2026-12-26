@@ -1,4 +1,4 @@
-OpenFilm Darkroom 1.0  |  Windows x64
+OpenFilm Darkroom 1.1  |  Windows x64
 Copyright (c) 2026 Mike Ogrinz
 www.ogrinz.com / https://youtube.com/@ogrinz_labs
 

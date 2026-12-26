@@ -1,4 +1,4 @@
-"""OpenFilm Darkroom 1.0 • Python 3.12+ • local photo review and export."""
+"""OpenFilm Darkroom 1.1 • Python 3.12+ • local photo review and export."""
 import os, fnmatch, hashlib, urllib.request, tempfile, threading, queue, shutil, csv, re
 from pathlib import Path
 from dataclasses import dataclass, replace
@@ -1398,7 +1398,7 @@ class Studio(tk.Toplevel):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('OpenFilm Darkroom   •   1.0')
+        self.title('OpenFilm Darkroom   •   1.1')
         self.prefs=preferences()
         self.geometry(self.prefs.get('main','1160x750'))
         self.clip=()

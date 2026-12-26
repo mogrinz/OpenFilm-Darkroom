@@ -4,7 +4,7 @@ from assemble import ROOT,BUILD
 folder=ROOT/'dist'/'OpenFilm-Darkroom'
 with (ROOT/'SHA256SUMS.txt').open('w',encoding='ascii',newline='\n') as hashes:
     for kind in ('Windows-x64','Models'):
-        out=ROOT/('OpenFilm-Darkroom-1.0-'+kind+'.zip')
+        out=ROOT/('OpenFilm-Darkroom-1.1-'+kind+'.zip')
         with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
             if kind=='Models':
                 for file in json.loads((BUILD/'models.json').read_text()):z.write(folder/file,file)

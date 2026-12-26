@@ -1,4 +1,4 @@
-name: Windows 1.0 release
+name: Windows 1.1 release
 on:
   workflow_dispatch:
   push:
@@ -50,8 +50,8 @@ jobs:
           }
       - name: Create and check archives
         run: python build/package.py
-      - name: Publish version 1.0
+      - name: Publish version 1.1
         run: |
-          gh release create v1.0 OpenFilm-Darkroom-1.0-Windows-x64.zip OpenFilm-Darkroom-1.0-Models.zip SHA256SUMS.txt --target "$env:GITHUB_SHA" --title "OpenFilm Darkroom 1.0" --notes-file build/RELEASE.md
+          gh release create v1.1 OpenFilm-Darkroom-1.1-Windows-x64.zip OpenFilm-Darkroom-1.1-Models.zip SHA256SUMS.txt --target "$env:GITHUB_SHA" --title "OpenFilm Darkroom 1.1" --notes-file build/RELEASE.md
           if ($LASTEXITCODE -ne 0) { throw 'Release failed' }
-          gh release view v1.0 --json url,assets,isDraft,isPrerelease --jq '{url,isDraft,isPrerelease,files:[.assets[]|{name,size,url,digest}]}'
+          gh release view v1.1 --json url,assets,isDraft,isPrerelease --jq '{url,isDraft,isPrerelease,files:[.assets[]|{name,size,url,digest}]}'
