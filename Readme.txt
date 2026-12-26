@@ -34,7 +34,8 @@ the entire table. When starting without a table it loads all matches.
 The button indicates the scope before you start. Ctrl-click to toggle a
 selection. Loading a list shows the first preview without selecting a row.
 Cancel keeps completed rotations and leaves the remaining photos in place.
-Change the folder or pattern and click Load matches to start a new review.
+Choosing a folder automatically loads matches. Click Load matches after
+changing the name pattern or file types.
 
 Select a single photo in the main window and press Ctrl-Z to undo an
 enhancement or Ctrl-Y to redo it. These shortcuts also work in Enhance.
@@ -45,14 +46,14 @@ per photo. Undo preserves the current rotation and flip. Large images
 and AI effects can take a few seconds to render again.
 
 The teal Apply button sits between Save Copy and Discard All Changes.
-Apply keeps edits for this review. Export copies to keep them on disk.
+Apply keeps edits for this review. Select and export photos to keep them on disk.
 
 Photo navigation
 Double-click a photo row to open Enhance. Previous and Next automatically
 apply your changes to the current photo in this review before moving on.
 The title shows the photo number and total. Navigation stops at the ends
 of the list. If a file fails to open you stay on the current photo.
-Apply still returns to the main window. Export copies before quitting
+Apply still returns to the main window. Select and export photos before quitting
 to keep your work. The source photos remain unchanged.
 
 The editor remembers the selected tool. Your settings, crops and repairs
@@ -71,7 +72,7 @@ or drag inside the frame to reposition it. Release to see the new
 Enhanced preview. Right-click or press Escape to cancel a drag. Zoom
 in for finer control. Full frame clears the crop. Switching tools
 restores your comparison mode. Reopen Crop to expand a selection even
-after Apply. Save Copy and Export copies write the cropped pixels at
+after Apply. Save Copy and Export selected write the cropped pixels at
 native resolution. The session keeps the full frame for editing.
 
 Convert to B&W starts at 100%. Adjust Strength and release to preview
@@ -113,7 +114,9 @@ Paste Adjustments or press Ctrl-V. This replaces their global adjustments.
 It keeps each target's orientation and local repairs. Each AI effect runs
 on the target photo. White balance transfers the color gains. Local repairs
 are processed before whole-photo adjustments. Check the results.
-Export copies includes every listed row. Enhanced photos get a .png suffix
+Export selected shows the selected count. Select rows with Ctrl or Shift,
+or press Ctrl+A in the table to select all. With no selection, export
+is disabled. Enhanced photos get a .png suffix
 after the original filename. They are 8-bit RGB, including 16-bit TIFF
 inputs. Metadata and color profiles may be lost. Originals stay untouched.
 Rotation-only exports retain the options described below.
@@ -178,7 +181,7 @@ ONNX with residual output. See Real-ESRGAN-LICENSE.txt and
 https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0
 
 Orientation review
-Choose a folder, enter a filename pattern without the extension and select
+Before choosing a folder, set the pattern without the extension and select
 JPG, TIFF or both. The pattern is case-insensitive. Only the chosen folder
 is searched. * matches any sequence and ? matches one character.
 Example: Roll05_??? matches Roll05_001.jpg and Roll05_042.TIFF.
@@ -203,7 +206,7 @@ A reflection, a shirt or lettering seen through glass can be misleading.
 Review errors too. A failed analysis can leave a file unchanged.
 Export to keep edits. Cancel stops after the current operation.
 
-Export copies writes the whole reviewed set to a unique Darkroom-* folder
+Export selected writes only selected rows to a unique Darkroom-* folder
 under the selected destination. Check review.csv for edits and failures. Canceling
 Auto-rotate keeps the whole list available for export. Canceled exports retain finished
 files. Allow disk space for a full copy, including uncompressed TIFFs.
