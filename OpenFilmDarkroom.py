@@ -878,7 +878,7 @@ class Studio(tk.Toplevel):
         finally:self.restoring=False
         if name==BW and BW not in dict(self.plan):
             self.status.set('Move Strength to convert this photo to B&W.')
-        elif name==NO_TOOL:self.status.set('Previous and Next apply edits to the review. Export copies to keep them.')
+        elif name==NO_TOOL:self.status.set('Previous and Next apply edits to the review. Select and export photos to keep them.')
 
     def step(self,delta):
         target=self.index+delta
@@ -926,7 +926,7 @@ class Studio(tk.Toplevel):
         app.table.see(str(target))
         self.update_title()
         self.restore_tool(self.tool.get())
-        if changed:self.status.set('Previous photo applied to this review. Export copies to keep your edits.')
+        if changed:self.status.set('Previous photo applied to this review. Select and export photos to keep your edits.')
 
     def close(self,force=False):
         if self.running:
@@ -1402,7 +1402,7 @@ class App(tk.Tk):
         self.prefs=preferences()
         self.geometry(self.prefs.get('main','1160x750'))
         self.clip=()
-        self.dirty=False
+        self.dirty=set()
         self.temp=tempfile.TemporaryDirectory(prefix='Darkroom-')
         if os.name=='nt':self.iconbitmap(default=str(HOME/'Darkroom.ico'))
         self.minsize(940,580)
@@ -1495,6 +1495,7 @@ class App(tk.Tk):
         self.copy_btn=btn(f,'Copy Adjustments',self.copy_row)
         self.paste_btn=btn(f,'Paste Adjustments',self.paste_rows)
         self.remove_btn=btn(f,'Remove Adjustments',self.remove_rows)
+        t.bind('<Control-a>',self.select_all)
         t.bind('<Control-c>',lambda e:self.copy_row())
         t.bind('<Control-v>',lambda e:self.paste_rows())
         self.view=Viewer(right)
@@ -1507,7 +1508,6 @@ class App(tk.Tk):
         btn(f,'Next',lambda:self.nav(1))
         self.next_review=btn(f,'Next to Review (0)',lambda:self.nav(1,True))
         self.mark_reviewed=btn(f,'Mark as Reviewed',self.review)
-        self.buttons()
         self.orientation_keys={}
         for label,key,step in [('90° Left','L',(3,0)),('90° Right','R',(1,0)),('Flip horizontal','F',(0,1))]:
             button=btn(f,label,lambda t=step:self.edit(t))
@@ -1527,15 +1527,16 @@ class App(tk.Tk):
         compare.bind('<ButtonRelease-1>',self.render)
         f=bar()
         ck(f,'Lossless JPG for rotation and flip only. Enhanced photos export as PNG.',self.tags)
-        self.save=ttk.Button(f,text='Export copies…',command=self.save_all,state='disabled')
+        self.save=ttk.Button(f,text='Export selected (0)…',command=self.save_selected,state='disabled')
         self.save.pack(side='right')
+        self.buttons()
         self.summary_label=self.message_area(parent,'w',17)
         self.summary_label.configure(textvariable=self.status)
         self.bind('<Control-z>',lambda e:self.history_key(e,False))
         self.bind('<Control-y>',lambda e:self.history_key(e,True))
         self.bind('<Control-v>',lambda e:self.paste_rows() if e.widget is not self.table and not isinstance(e.widget,ttk.Entry) else None)
         for field in (self.folder,self.pattern,self.jpg,self.tif):
-            field.trace_add('write',lambda *a:self.status.set('Load matches to update the list. Export uses the current table.'))
+            field.trace_add('write',lambda *a:self.status.set('Load matches to update the list. Export uses selected rows only.'))
         self.after(60,self.poll)
 
     @staticmethod
@@ -1708,7 +1709,7 @@ class App(tk.Tk):
             r.future=()
         if r.cache:r.cache.unlink(missing_ok=True)
         r.plan,r.cache,r.delta=plan,path,(0,0)
-        self.dirty=True
+        self.dirty.add(i)
         self.show(i,r)
         if refresh and self.selected()==i:self.render()
         self.summary()
@@ -1724,8 +1725,14 @@ class App(tk.Tk):
         self.caption.configure(text=f'{row.path.name}   •   '+describe(row.edit)+'   Reviewed')
         self.summary()
 
+    def select_all(self,event):
+        if not self.busy:self.table.selection_set(*self.table.get_children())
+        return 'break'
+
     def buttons(self):
         ids=[int(i) for i in self.table.selection() if int(i)<len(self.rows)]
+        self.save.configure(text=f'Export selected ({len(ids)})…',
+                            state='normal' if ids and not self.busy else 'disabled')
         if not self.busy:
             self.auto_btn.configure(text=f'Auto-rotate selected ({len(ids)})' if ids else 'Auto-rotate all')
         count=len(self.flagged)
@@ -1784,7 +1791,7 @@ class App(tk.Tk):
             self.events.put(('retain',i,plan,cache_image(self.temp.name,result)))
             self.events.put(('progress',n+1))
         if not clip:return f'Removed whole-photo adjustments from {len(ids)} photo(s).'
-        return f'Applied adjustments to {len(ids)} photos. Export copies to keep them.'
+        return f'Applied adjustments to {len(ids)} photos. Select and export photos to keep them.'
 
     def remember(self):
         self.prefs.update(main=f'{self.winfo_width()}x{self.winfo_height()}',folder=self.folder.get(),pattern=self.pattern.get(),jpg=self.jpg.get(),tif=self.tif.get())
@@ -1796,7 +1803,7 @@ class App(tk.Tk):
     def invalidate(self,*args):
         self.temp.cleanup()
         self.temp=tempfile.TemporaryDirectory(prefix='Darkroom-')
-        self.dirty=False
+        self.dirty=set()
         self.save.configure(state='disabled')
         self.table.delete(*self.table.get_children())
         self.rows.clear()
@@ -1807,7 +1814,7 @@ class App(tk.Tk):
 
     def choose(self):
         path=filedialog.askdirectory(initialdir=self.folder.get() or None)
-        if path:self.folder.set(path)
+        if path:self.start('load',chosen=path)
 
     def selected(self):
         ids=self.table.selection()
@@ -1890,7 +1897,7 @@ class App(tk.Tk):
         k,m=r.edit
         step=t or (k if m else -k%4,m)
         self.transform(r,step)
-        self.dirty=True
+        self.dirty.add(i)
         if not r.note.startswith('Error'):r.note='Manual'
         r.score=''
         self.show(i,r)
@@ -1911,7 +1918,7 @@ class App(tk.Tk):
     def summary(self):
         n=sum(r.edit!=(0,0) or bool(r.plan) for r in self.rows)
         flagged=len(self.flagged)
-        self.status.set(f'{len(self.rows)} matches    •    {n} edits    •    {flagged} to review    •    Flip is left to right. Export includes unchanged photos.')
+        self.status.set(f'{len(self.rows)} matches    •    {n} edits    •    {flagged} to review    •    Flip is left to right. Select rows to export. Ctrl+A selects all.')
 
     def begin(self,fn,total,*args):
         self.busy=True
@@ -1927,7 +1934,7 @@ class App(tk.Tk):
             self.events.put(('done',msg))
         threading.Thread(target=work,daemon=True).start()
 
-    def start(self,mode):
+    def start(self,mode,chosen=None):
         if self.busy:return
         if mode=='auto' and self.rows:
             ids=tuple(map(int,self.table.selection())) or tuple(range(len(self.rows)))
@@ -1935,15 +1942,20 @@ class App(tk.Tk):
             self.status.set('Loading the local orientation model…')
             self.begin(self.rotate_rows,len(ids),[(i,self.rows[i]) for i in ids],self.ocr.get())
             return
-        folder=Path(self.folder.get().strip().strip('"'))
-        if not self.folder.get().strip() or not folder.is_dir():
+        path=chosen or self.folder.get().strip().strip('"')
+        folder=Path(path)
+        if not path or not folder.is_dir():
             return messagebox.showwarning('Folder','Choose an existing folder.')
         try:files=match(folder,self.pattern.get().strip() or '*',self.jpg.get(),self.tif.get())
         except OSError as e:return messagebox.showerror('Folder',str(e))
-        if not files:return messagebox.showinfo('No matches','Check the formats and name pattern. Leave off the extension.')
+        if not files and self.rows and not chosen:
+            return messagebox.showinfo('No matches','Check the formats and name pattern. Leave off the extension. The current review was kept.')
         if self.dirty or any(r.plan or r.edit!=(0,0) or r.note=='Manual' for r in self.rows):
             if not messagebox.askyesno('New review','Replace the current edits with a fresh review from the originals?'):return
+        if chosen:self.folder.set(chosen)
         self.invalidate()
+        if not files:
+            return self.status.set('No matches. Check the formats and name pattern, then click Load matches.')
         self.table.focus_set()
         self.status.set('Loading the local orientation model…' if mode=='auto' else 'Reading matches…')
         self.begin(self.analyze,len(files),files,mode,self.ocr.get())
@@ -2012,35 +2024,41 @@ class App(tk.Tk):
             return f'Auto-rotate canceled. {completed} of {total} checked. Remaining photos unchanged.'
         return 'Auto-rotate finished. 1 photo checked.' if completed==1 else f'Auto-rotate finished. {completed} photos checked.'
 
-    def save_all(self):
-        if self.busy or not self.rows:return
-        n=sum(r.edit!=(0,0) or bool(r.plan) for r in self.rows)
-        flags=sum(r.note.startswith(('Check','Error')) for r in self.rows)
-        if not messagebox.askyesno('Export copies',f'Export {len(self.rows)} files with {n} edits to a new subfolder?\n\n{flags} flagged. All edits shown, including proposed flips, will be applied. Unchanged files will be copied.'):return
-        folder=filedialog.askdirectory(title='Choose parent folder for exported copies',initialdir=self.prefs.get('export',str(self.rows[0].path.parent)))
+    def save_selected(self):
+        if self.busy:return
+        jobs=tuple((int(i),self.rows[int(i)]) for i in self.table.selection())
+        if not jobs:return
+        n=sum(r.edit!=(0,0) or bool(r.plan) for _,r in jobs)
+        flags=sum(r.note.startswith(('Check','Error')) for _,r in jobs)
+        prompt=(f'Export selected photos to a new subfolder?  ({len(jobs)})\n\n'
+                f'Edited: {n}    Flagged: {flags}\n'
+                'Proposed flips will be applied. Unchanged photos in the selection will be copied.')
+        if not messagebox.askyesno('Export selected',prompt):return
+        folder=filedialog.askdirectory(title='Choose parent folder for exported copies',initialdir=self.prefs.get('export',str(jobs[0][1].path.parent)))
         if not folder:return
         self.prefs['export']=folder
-        self.begin(self.write_all,len(self.rows),self.tags.get(),folder)
+        self.begin(self.write_selected,len(jobs),jobs,self.tags.get(),folder)
 
-    def write_all(self,tags,folder):
+    def write_selected(self,jobs,tags,folder):
         out=Path(tempfile.mkdtemp(prefix=datetime.now().strftime('Darkroom-%Y%m%d-%H%M%S-'),dir=folder))
-        ok=bad=0
+        saved=[]
+        bad=0
         with (out/'review.csv').open('w',encoding='utf-8-sig',newline='') as stream:
             report=csv.writer(stream)
             report.writerow(['File','Edit','Rotation score','Review','Enhancements','Result'])
-            for i,r in enumerate(self.rows):
+            for i,(index,r) in enumerate(jobs):
                 if self.stop.is_set():break
                 try:
                     export(r,out,tags)
                     result='Saved'
-                    ok+=1
+                    saved.append(index)
                 except Exception as e:
                     result=str(e)
                     bad+=1
                 report.writerow([("'"+r.path.name if r.path.name.startswith(('=','+','-','@')) else r.path.name),describe(r.edit),r.score,r.note,len(r.plan),result])
                 self.events.put(('progress',i+1))
-        if ok==len(self.rows):self.events.put(('exported',))
-        return ('Stopped. ' if self.stop.is_set() else '')+f'{ok} saved, {bad} failed. See review.csv in {out}'
+        self.events.put(('exported',saved))
+        return ('Stopped. ' if self.stop.is_set() else '')+f'{len(saved)} saved, {bad} failed. See review.csv in {out}'
 
     def poll(self):
         for _ in range(80):
@@ -2051,7 +2069,7 @@ class App(tk.Tk):
                 continue
             if event[0]=='rotation':
                 _,i,row,count=event
-                if row.edit!=self.rows[i].edit:self.dirty=True
+                if row.edit!=self.rows[i].edit:self.dirty.add(i)
                 self.rows[i]=row
                 self.show(i,row)
                 self.status.set(f'Auto-rotate • {count} of {self.job_total} checked')
@@ -2060,7 +2078,7 @@ class App(tk.Tk):
                 self.retain(*event[1:])
                 continue
             if event[0]=='exported':
-                self.dirty=False
+                self.dirty.difference_update(event[1])
                 continue
             if event[0]=='stage':
                 self.status.set(event[1])
@@ -2073,7 +2091,6 @@ class App(tk.Tk):
                 for w in self.controls:w.configure(state='normal')
                 self.render()
                 self.cancel.configure(state='disabled')
-                if self.rows:self.save.configure(state='normal')
                 self.summary()
                 if event[1]:
                     self.status.set(event[1])
@@ -2081,7 +2098,7 @@ class App(tk.Tk):
             else:
                 if event[0]=='row':
                     self.show(*event[1:])
-                    if event[2].edit!=(0,0):self.dirty=True
+                    if event[2].edit!=(0,0):self.dirty.add(event[1])
                 n=event[1]+int(event[0]=='row')
                 self.status.set(f'{n} of {self.job_total} completed')
         self.after(60,self.poll)
